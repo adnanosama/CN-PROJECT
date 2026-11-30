@@ -1,0 +1,78 @@
+
+COMPUTER NETWORKS — LS vs DV BENCHMARK
+Network: 200 nodes, 400 extra links
+Seed: 1
+Events: 3
+
+INITIAL CONVERGENCE
+
+LS:
+Messages: 199800
+Bytes: 18206775
+Convergence: 6.1 simulated seconds
+Table changes: 949
+Real runtime: 51.2 seconds
+
+DV:
+Messages: 270499
+Bytes: 2289936013
+Convergence: 10.0 simulated seconds
+Table changes: 45374
+Real runtime: 587.9 seconds
+
+NETWORK EVENTS
+
+Event 1: Cost 0-1 -> 2
+LS: 1998 messages, 224775 bytes, 4.1 convergence
+DV: 961 messages, 10343716 bytes, 8.0 convergence
+
+Event 2: Cost 23-27 -> 17
+LS: 1998 messages, 269730 bytes, 2.1 convergence
+DV: 90 messages, 913786 bytes, 3.0 convergence
+
+Event 3: Fail 152-180
+LS: 1994 messages, 129610 bytes, 4.1 convergence
+DV: 522 messages, 5724627 bytes, 7.0 convergence
+
+CORRECTNESS
+
+LS: 40 random graphs x 6 events passed.
+LS: 200-node simulation passed.
+
+DV: 10 random graphs x 6 events passed.
+DV: 200-node simulation passed all route checks.
+
+---
+
+## COMPACT DV OPTIMIZATION RESULTS
+
+### 30-Node Diagnostic
+
+| Metric | Original DV | Compact DV |
+|---|---:|---:|
+| Total messages | 3,583 | 3,583 |
+| Average message size | 1,002.06 bytes | 850.02 bytes |
+| Largest message | 1,315 bytes | 1,083 bytes |
+
+Average message-size reduction: approximately 15.17%.
+
+### 200-Node Benchmark
+
+| Metric | Original DV | Compact DV |
+|---|---:|---:|
+| Initial messages | 270,499 | 270,499 |
+| Initial bytes | 2,289,936,013 | 1,890,490,359 |
+| Convergence | 10.0 seconds | 10.0 seconds |
+| Rounds | 10 | 10 |
+| Table changes | 45,374 | 45,374 |
+| Real runtime | 595.0 seconds | 927.3 seconds |
+
+### Optimization Conclusion
+
+Compact DV reduced initial communication bytes by approximately 17.44% without changing the message count or simulated convergence time.
+
+All three network events completed, and route checks passed.
+
+However, real execution time increased from 595.0 to 927.3 seconds. This demonstrates a trade-off: smaller messages but slower execution in this benchmark.
+
+The compact encoding uses integer representations for numeric node IDs. Non-numeric IDs have a fallback, but that fallback was not independently benchmarked.
