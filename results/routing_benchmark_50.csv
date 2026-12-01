@@ -1,0 +1,28 @@
+algorithm,condition,seed,nodes,links,edge,convergence_time,rounds,messages,bytes,table_changes,wall_seconds,routes_verified
+Link-State,link_failure,1,50,75,R01-R02,6.1,7,198,13266,28,0.025999,True
+Standard DV,link_failure,1,50,75,R01-R02,7.0,7,126,348305,30,0.088707,True
+Compact DV,link_failure,1,50,75,R01-R02,7.0,7,126,245530,30,0.113932,True
+Link-State,link_recovery,1,50,75,R01-R02,6.1,7,300,22096,28,0.030413,True
+Standard DV,link_recovery,1,50,75,R01-R02,6.0,6,100,277290,29,0.091104,True
+Compact DV,link_recovery,1,50,75,R01-R02,6.0,6,100,194686,29,0.106516,True
+Link-State,cost_increase,1,50,75,R01-R02,6.1,7,202,15150,28,0.022699,True
+Standard DV,cost_increase,1,50,75,R01-R02,7.0,7,130,359593,30,0.117552,True
+Compact DV,cost_increase,1,50,75,R01-R02,7.0,7,130,253312,30,0.130607,True
+Link-State,link_failure,2,50,75,R01-R09,4.1,5,198,14949,40,0.030244,True
+Standard DV,link_failure,2,50,75,R01-R09,11.0,11,463,1263377,135,0.394055,True
+Compact DV,link_failure,2,50,75,R01-R09,11.0,11,463,880688,135,0.527949,True
+Link-State,link_recovery,2,50,75,R01-R09,5.1,6,300,23816,40,0.136101,True
+Standard DV,link_recovery,2,50,75,R01-R09,7.0,7,303,833257,84,1.02147,True
+Compact DV,link_recovery,2,50,75,R01-R09,7.0,7,303,584289,84,0.455315,True
+Link-State,cost_increase,2,50,75,R01-R09,4.1,5,202,16867,40,0.031525,True
+Standard DV,cost_increase,2,50,75,R01-R09,8.0,8,307,820416,84,0.2779,True
+Compact DV,cost_increase,2,50,75,R01-R09,8.0,8,307,576829,84,0.39428,True
+Link-State,link_failure,3,50,75,R02-R13,5.1,6,198,11682,39,0.044325,True
+Standard DV,link_failure,3,50,75,R02-R13,8.0,8,337,946664,115,0.278268,True
+Compact DV,link_failure,3,50,75,R02-R13,8.0,8,337,663742,115,0.330362,True
+Link-State,link_recovery,3,50,75,R02-R13,6.1,7,300,20532,39,0.032812,True
+Standard DV,link_recovery,3,50,75,R02-R13,6.0,6,184,511566,60,0.164497,True
+Compact DV,link_recovery,3,50,75,R02-R13,6.0,6,184,360774,60,0.18172,True
+Link-State,cost_increase,3,50,75,R02-R13,6.1,7,202,13736,39,0.047844,True
+Standard DV,cost_increase,3,50,75,R02-R13,7.0,7,176,488653,61,0.139892,True
+Compact DV,cost_increase,3,50,75,R02-R13,7.0,7,176,343311,61,0.17253,True

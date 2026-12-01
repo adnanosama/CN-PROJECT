@@ -1,78 +1,48 @@
+COMPUTER NETWORKS — ROUTING ALGORITHM COMPARISON
 
-COMPUTER NETWORKS — LS vs DV BENCHMARK
-Network: 200 nodes, 400 extra links
-Seed: 1
-Events: 3
+PRIMARY REPEATED EXPERIMENT
+Topology: 50 routers, average degree 3, 75 links, unit simulated link delay
+Seeds: 1, 2, 3
+Conditions: link failure, link recovery, cost increase (+5 link-cost units)
+Runs: 3 per condition per algorithm (n=3)
+Algorithms: Link-State, Standard DV, Compact DV
+Correctness: every final routing table checked against NetworkX Dijkstra
+Statistics: mean and sample standard deviation (n-1)
+Message bytes: compact JSON serialization length; not physical wire bytes
 
-INITIAL CONVERGENCE
+MEAN ± SAMPLE SD
 
-LS:
-Messages: 199800
-Bytes: 18206775
-Convergence: 6.1 simulated seconds
-Table changes: 949
-Real runtime: 51.2 seconds
+Algorithm       Condition       Convergence (sim units)  Messages        JSON bytes        Table changes
+Link-State      Link failure    5.100 ± 1.000             198.0 ± 0.0     13299.0 ± 1633.8  35.7 ± 6.7
+Link-State      Link recovery   5.767 ± 0.577             300.0 ± 0.0     22148.0 ± 1642.6  35.7 ± 6.7
+Link-State      Cost increase   5.433 ± 1.155             202.0 ± 0.0     15251.0 ± 1567.9  35.7 ± 6.7
+Standard DV     Link failure    8.667 ± 2.082             308.7 ± 170.3   852782.0 ± 464703.7 93.3 ± 55.8
+Standard DV     Link recovery   6.333 ± 0.577             195.7 ± 102.0   540704.3 ± 279126.5 57.7 ± 27.6
+Standard DV     Cost increase   7.333 ± 0.577             204.3 ± 91.8    556220.7 ± 237725.7 58.3 ± 27.1
+Compact DV      Link failure    8.667 ± 2.082             308.7 ± 170.3   596653.3 ± 322849.9 93.3 ± 55.8
+Compact DV      Link recovery   6.333 ± 0.577             195.7 ± 102.0   379916.3 ± 195505.6 57.7 ± 27.6
+Compact DV      Cost increase   7.333 ± 0.577             204.3 ± 91.8    391150.7 ± 166979.9 58.3 ± 27.1
 
-DV:
-Messages: 270499
-Bytes: 2289936013
-Convergence: 10.0 simulated seconds
-Table changes: 45374
-Real runtime: 587.9 seconds
+INTERPRETATION
+Compact DV reduced serialized message bytes relative to Standard DV by:
+- Link failure: 30.03%
+- Link recovery: 29.74%
+- Cost increase: 29.68%
 
-NETWORK EVENTS
+For each condition, Compact DV preserved Standard DV's message count and simulated convergence time. Compact encoding has additional local encode/decode work, so lower message size does not imply lower host execution time. Link-State used fewer bytes and converged faster in these tested 50-router conditions.
 
-Event 1: Cost 0-1 -> 2
-LS: 1998 messages, 224775 bytes, 4.1 convergence
-DV: 961 messages, 10343716 bytes, 8.0 convergence
+SUPPLEMENTARY ORIGINAL 200-ROUTER SINGLE-RUN RESULT (NOT PART OF n=3)
+- Messages: 270,499 for both Standard DV and Compact DV
+- Simulated convergence: 10.0 units for both
+- Standard DV bytes: 2,289,936,013
+- Compact DV bytes: 1,890,490,359
+- Byte reduction: 17.44%
+- The original file lists Standard DV wall runtime as both 587.9 s and 595.0 s in different sections. Therefore, this wall-runtime comparison is not used.
 
-Event 2: Cost 23-27 -> 17
-LS: 1998 messages, 269730 bytes, 2.1 convergence
-DV: 90 messages, 913786 bytes, 3.0 convergence
+REPRODUCIBILITY
+Run from the project root:
+python run_routing_benchmark.py --nodes 50 --seeds 1 2 3
 
-Event 3: Fail 152-180
-LS: 1994 messages, 129610 bytes, 4.1 convergence
-DV: 522 messages, 5724627 bytes, 7.0 convergence
-
-CORRECTNESS
-
-LS: 40 random graphs x 6 events passed.
-LS: 200-node simulation passed.
-
-DV: 10 random graphs x 6 events passed.
-DV: 200-node simulation passed all route checks.
-
----
-
-## COMPACT DV OPTIMIZATION RESULTS
-
-### 30-Node Diagnostic
-
-| Metric | Original DV | Compact DV |
-|---|---:|---:|
-| Total messages | 3,583 | 3,583 |
-| Average message size | 1,002.06 bytes | 850.02 bytes |
-| Largest message | 1,315 bytes | 1,083 bytes |
-
-Average message-size reduction: approximately 15.17%.
-
-### 200-Node Benchmark
-
-| Metric | Original DV | Compact DV |
-|---|---:|---:|
-| Initial messages | 270,499 | 270,499 |
-| Initial bytes | 2,289,936,013 | 1,890,490,359 |
-| Convergence | 10.0 seconds | 10.0 seconds |
-| Rounds | 10 | 10 |
-| Table changes | 45,374 | 45,374 |
-| Real runtime | 595.0 seconds | 927.3 seconds |
-
-### Optimization Conclusion
-
-Compact DV reduced initial communication bytes by approximately 17.44% without changing the message count or simulated convergence time.
-
-All three network events completed, and route checks passed.
-
-However, real execution time increased from 595.0 to 927.3 seconds. This demonstrates a trade-off: smaller messages but slower execution in this benchmark.
-
-The compact encoding uses integer representations for numeric node IDs. Non-numeric IDs have a fallback, but that fallback was not independently benchmarked.
+Raw trials and aggregate statistics:
+results/routing_benchmark_50.json
+results/routing_benchmark_50.csv
