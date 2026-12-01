@@ -20,6 +20,7 @@ This project implements a Python discrete-event simulator for link-state (LS) an
 | `dv_message_probe.py` | 30-node diagnostic script profiling path-vector payload overhead |
 | `fake_sim.py` | Lightweight test simulator implementing the shared contract |
 | `run_ls_demo.py`, `count_to_infinity.py` | Five-router LS demonstration and three-node count-to-infinity prototype |
+| `gui_demo.py` | Interactive Tkinter visualizer for live packet animation, fault injection, and routing table inspection |
 | `frr/ospf_tools.py`, `frr/compare_ospf.py` | FRR OSPF lab generation, route extraction, benchmarking, and route comparison |
 | `frr_tables.json`, `sim_tables.json` | Saved FRR and simulator route tables for the OSPF comparison |
 | `run_dv_benchmark.py`, `run_dv_compact_benchmark.py`, `benchmark_results.txt` | Supplementary single-seed 200-router DV benchmarks |
@@ -104,4 +105,4 @@ The saved comparison reports 20/20 route matches between the simulator and FRR O
 
 ## AI-use disclosure
 
-Claude (Anthropic) assisted with portions of the original code and documentation. ChatGPT assisted with code review, the compact-ID correction, FakeSim contract alignment, the reproducible benchmark script, result checking, and report drafting. The team reviewed, tested, and verified all code, experimental outputs, and report text prior to submission.
+Claude (Anthropic) assisted with portions of the initial simulator code and documentation. ChatGPT / Gemini assisted with code review, the compact-ID mapping fix, FakeSim contract alignment, the reproducible 3x3 benchmark script, the interactive Tkinter GUI visualizer (gui_demo.py), and final report/README consistency checks. All code, experimental outputs, packet captures, and report text were reviewed, tested, and verified by the group prior to submission.
