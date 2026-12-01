@@ -1,100 +1,100 @@
-# Routing Algorithm Simulator: Link-State vs Distance-Vector, validated against OSPF and RIP
+# Routing Algorithm Simulator: Link-State vs Distance-Vector
 
-Computer Networks, Project 18.
-Members: Zaid Zubair (24K-0796), Adnan Osama (24K-0598), Atta Ur Rehman (24K-0969).
+**Computer Networks — Project 18**  
+**FAST-NUCES**  
+**Members:** Zaid Zubair (24K-0796), Adnan Osama (24K-0598), Atta Ur Rehman (24K-0969)
 
-A Python discrete-event simulator in which each router is an independent agent that only knows its own links and talks to neighbours by message passing. It implements link-state (OSPF-like) and distance-vector (RIP-like) routing, injects link events, measures convergence, and compares the results with real OSPF and RIP routers running in FRRouting.
+## Project overview
+
+This project implements a Python discrete-event simulator for link-state (LS) and weighted, path-aware distance-vector (DV) routing. Routers exchange control messages through a shared simulation engine. The project injects link failures, recoveries and cost changes, measures convergence and message overhead, and validates the LS implementation against FRRouting (FRR) OSPF on a five-router topology.
+
+The DV implementation is a simulator model; it is **not a complete RIPv2 implementation**. The supplied project files do not include a completed FRR `ripd` lab or RIP packet-capture validation. RIPv2 is discussed as the standard DV protocol reference, while the actual DV measurements in this repository are from the custom weighted DV simulator.
 
 ## Repository layout
 
-| File | Purpose | Owner |
-|---|---|---|
-| `contract.md` | Shared interface between engine, nodes and metrics (v0.2, confirmed by all members) | all |
-| `engine.py`, `topology.py`, `test_engine.py` | Simulation engine, topology loader and validator, engine tests | Zaid |
-| `graphgen.py`, `topo_10.json`, `topo_50.json`, `topo_200.json` | Random connected topology generator (seeded, so runs are repeatable) and the generated 10/50/200-node topologies | Zaid |
-| `count_to_infinity.py`, `topo_3node.json` | The 3-node count-to-infinity scenario: link B-C fails and recovers, and plain DV, split horizon, poison reverse and link-state are compared. Includes a stand-in DV node until `dv_node.py` is ready | Zaid |
-| `test_scenarios.py` | Tests for the generator and the scenario, plus end-to-end runs of DV and LS on generated graphs checked against Dijkstra | Zaid |
-| `fake_sim.py` | Minimal stand-in engine for testing nodes alone | Adnan |
-| `metrics.py` | Convergence time, rounds, messages, bytes per event | Adnan |
-| `ls_node.py` | Link-state node: LSA flooding, LSDB, Dijkstra | Adnan |
-| `test_ls.py` | LS tables checked against NetworkX on random graphs | Adnan |
-| `run_ls_demo.py`, `topo_demo.json` | Demo run on a 5-node topology | Adnan |
-| `frr/ospf_tools.py` | Generates the containerlab + FRR OSPF lab, extracts tables, times failure, recovery and cost changes, runs the benchmark | Adnan |
-| `frr/compare_ospf.py` | Path-cost agreement, simulator vs FRR OSPF | Adnan |
-| `Captures/` | OSPF packet captures (`.pcapng`) and annotated Wireshark screenshots | Adnan |
-| `results/ospf_bench.json` | OSPF convergence benchmark on the real routers | Adnan |
-| `dv_node.py`, RIP lab scripts, experiment runner, plots | Distance-vector and experiments | Atta |
-
-Each file has one owner, and only the owner edits it. Each member works on their own branch and changes reach `main` through pull requests.
+| Files | Purpose |
+|---|---|
+| `engine.py`, `topology.py`, `contract.md` | Discrete-event engine, topology validation and shared node interface |
+| `graphgen.py`, `topo_*.json` | Seeded connected topology generation (10, 50 and 200 nodes) |
+| `ls_node.py`, `metrics.py` | Link-state routing and convergence/message metrics |
+| `dv_node.py` | Standard path-aware weighted DV router |
+| `dv_node_compact.py` | DV router using compact integer IDs for destinations and paths |
+| `fake_sim.py` | Lightweight test simulator implementing the shared contract |
+| `count_to_infinity.py`, `topo_3node.json` | Three-node count-to-infinity demonstration using a configurable DV prototype |
+| `frr/ospf_tools.py`, `frr/compare_ospf.py` | FRR OSPF lab generation, table extraction and route comparison |
+| `frr_tables.json`, `sim_tables.json` | Saved FRR and simulator route tables for the OSPF comparison |
+| `run_dv_benchmark.py`, `run_dv_compact_benchmark.py` | Original single-seed 200-router DV benchmarks |
+| `run_routing_benchmark.py` | Reproducible 3-condition × 3-run LS / DV / Compact-DV comparison |
+| `results/ospf_bench.json` | FRR OSPF convergence results (three runs per condition) |
+| `results/routing_benchmark_50.json`, `.csv` | Raw and aggregate 50-router simulator results |
+| `Captures/` | OSPF `.pcapng` captures and annotated Wireshark screenshots |
 
 ## Requirements
 
-- Python 3 and `pip install networkx`
-- For the FRR validation: Linux with Docker and containerlab. On Windows, use a Linux VM or WSL2 (Ubuntu) with Docker, and clone the repo inside the Linux filesystem.
+- Python 3.10 or later
+- `pip install networkx`
+- For FRR OSPF validation: Linux/WSL2 or a Linux VM, Docker and containerlab
 
-## Running the code
+## Reproduce the simulator tests
 
-```
+Run from the repository root:
+
+```bash
 python test_engine.py
 python test_ls.py
 python test_scenarios.py
+python test_dv.py
+python test_dv_compact.py
+python test_dv_compact_ids.py
+python test_fake_sim_contract.py
+```
+
+The DV tests compare reachable destinations, path costs and next hops against NetworkX shortest paths. The compact-ID regression test uses router names such as `R001`, `R002` and checks convergence after failure and recovery.
+
+## Run the proof of concept
+
+```bash
 python run_ls_demo.py topo_demo.json sim_tables.json
 python count_to_infinity.py
-python graphgen.py --standard
 ```
 
-`test_engine.py` tests the engine and topology loader with dummy nodes. `test_ls.py` runs 40 random graphs through cost changes, failures (including partitions) and recoveries, and checks every node's table against NetworkX. It also runs a 200-node case. `test_scenarios.py` tests the generator and the count-to-infinity scenario, and runs distance-vector and link-state on generated 10, 50 and 200-node graphs. `count_to_infinity.py` prints how plain DV counts up to infinity after the B-C failure and compares it with split horizon, poison reverse and link-state. `graphgen.py --standard` rewrites `topo_10.json`, `topo_50.json` and `topo_200.json`; the same seed always gives the same files. `run_ls_demo.py` runs the link-state nodes on the engine and prints metrics for the start-up, a link failure and a recovery.
+The first command runs the five-router link-state demonstration. The second shows the three-node count-to-infinity scenario and compares plain DV, split horizon, poisoned reverse and link-state in the supplied prototype.
 
-## OSPF validation lab
+## Reproduce the 3 × 3 comparative evaluation
 
-Run from the repository root (containerlab treats an unknown path as a repository name).
-
+```bash
+python run_routing_benchmark.py --nodes 50 --seeds 1 2 3
 ```
+
+The experiment uses three conditions—link failure, link recovery and link-cost increase—and three independently seeded 50-router connected topologies. Each condition is run once per seed for Link-State, Standard DV and Compact DV. Every final routing table is checked against NetworkX Dijkstra before a result is recorded. The script writes raw runs and mean/sample standard deviation to:
+
+- `results/routing_benchmark_50.json`
+- `results/routing_benchmark_50.csv`
+
+The saved `routing_benchmark_50.json` and `.csv` in this repository contain the completed run. The original 200-router benchmark in `benchmark_results.txt` is a single-seed supplementary experiment and must not be presented as a three-run statistical result.
+
+## OSPF validation (Linux/WSL2)
+
+```bash
 python3 frr/ospf_tools.py gen topo_demo.json lab
 sudo containerlab deploy -t lab/ospf-lab.clab.yml
-docker exec clab-ospf-lab-r1 vtysh -c "show ip route ospf"
 python3 frr/ospf_tools.py extract lab/lab_meta.json frr_tables.json
 python3 frr/compare_ospf.py sim_tables.json frr_tables.json
-python3 frr/ospf_tools.py fail lab/lab_meta.json A B
-python3 frr/ospf_tools.py recover lab/lab_meta.json A B
-python3 frr/ospf_tools.py cost lab/lab_meta.json A B 20
 python3 frr/ospf_tools.py bench lab/lab_meta.json A B --runs 3
 sudo containerlab destroy -t lab/ospf-lab.clab.yml --cleanup
 ```
 
-## Results so far
+The saved comparison reports 20/20 route matches between the simulator and FRR OSPF on the five-router demonstration. OSPF convergence results are in `results/ospf_bench.json`; packet evidence is in `Captures/`.
 
-Link-state simulator against FRR OSPF on `topo_demo.json` (5 routers): 20 of 20 routes agree on cost and next hop.
+## Main results and interpretation
 
-OSPF convergence on the real routers, link A–B, 3 runs per condition (`results/ospf_bench.json`):
+- FRR OSPF route comparison: 20/20 route costs and next hops agree.
+- OSPF convergence: three runs are recorded for failure, recovery, cost increase and cost decrease.
+- The 50-router simulator evaluation contains three conditions × three runs for each of LS, Standard DV and Compact DV.
+- Compact DV uses a deterministic router-ID map, so IDs such as `R001` are encoded compactly rather than falling back to strings. In the 50-router experiment it reduces serialized control-message bytes while preserving Standard DV message counts and simulated convergence results.
+- Compact encoding may increase host-side execution time because of encoding/decoding work; it is a communication-size optimization, not a universal speed improvement.
+- FRR RIP validation is not included in this submission. Do not interpret the custom weighted DV simulation as an implementation or packet-level validation of RIPv2.
 
-| Condition | Mean | Stdev |
-|---|---|---|
-| Link failure | 1.831 s | 0.382 s |
-| Link recovery | 6.360 s | 2.997 s |
-| Cost increase (1 to 5) | 2.684 s | 0.760 s |
-| Cost decrease (5 to 1) | 2.168 s | 0.082 s |
+## AI-use disclosure
 
-Recovery is slower and varies more because the returning link first has to form a new adjacency (Hello, then database exchange). The packet captures in `Captures/` show the Hello, database exchange and LSA flooding on the lab.
-
-## Status
-
-| Component | Status |
-|---|---|
-| `contract.md` | v0.2, confirmed by all members |
-| `ls_node.py`, `metrics.py`, `fake_sim.py` | Tested (`test_ls.py`) |
-| `engine.py`, `topology.py` | Tested (`test_engine.py`); link-state runs on it (`run_ls_demo.py`) |
-| `graphgen.py`, `count_to_infinity.py` | Tested (`test_scenarios.py`) |
-| `frr/ospf_tools.py`, `frr/compare_ospf.py` | Run on `topo_demo.json`: 20/20 agreement, benchmark and captures done |
-| `dv_node.py`, RIP lab, experiment runner | In progress (Atta) |
-
-## Notes
-
-- `count_to_infinity.py` uses a small stand-in DV node (`DemoDV`). Once `dv_node.py` is ready, the scenario should be run with it too.
-- Real OSPF and the simulator will not agree on convergence time in seconds, because the simulator uses abstract time units and has no retransmission timers. Compare how the shape and message counts scale, not the raw numbers.
-- The lab runs on 5 routers. 50 and 200-node topologies are used for simulator scaling only.
-- If a router fails to start in the lab, `docker logs clab-ospf-lab-r1` shows the reason.
-
-## AI use
-
-Parts of the code and documentation in this repository were drafted with the help of Claude (Anthropic). The full disclosure is in the project report.
+Claude (Anthropic) assisted with portions of the original code and documentation. ChatGPT assisted with code review, the compact-ID correction, FakeSim contract alignment, the reproducible benchmark script, result checking and report drafting. 
